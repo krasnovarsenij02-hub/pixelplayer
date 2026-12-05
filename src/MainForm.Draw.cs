@@ -477,7 +477,7 @@ namespace PixelPlayer
             int style = cfg.HandStyle;
             BlitHd(hw, hhL, lx - lx % k, ly - ly % k, k, delegate(int hdw) { int hh2; return Fx.Hand(true, hdw, style, out hh2); }, delegate(int hdw) { return Fx.HandHeight(true, hdw); });
             BlitHd(hw, hhR, rx - rx % k, ry - ry % k, k, delegate(int hdw) { int hh2; return Fx.Hand(false, hdw, style, out hh2); }, delegate(int hdw) { return Fx.HandHeight(false, hdw); });
-            cv.Blit(Fx.Cover3D(art, m, coverAngle, false), m, m, cx - m * k / 2, cy - m * k / 2, k);
+            BlitHd(m, m, cx - m * k / 2, cy - m * k / 2, k, delegate(int hdw) { return Fx.Cover3D(art, hdw, coverAngle, false); }, Sq);
             if (cfg.Spark) DrawSpark(lx + hw * k, ly + (int)(hhL * Fx.TipYL) * k, cx - m * k / 2, cy, rx, ry + (int)(hhR * Fx.TipYR) * k, cx + m * k / 2, k, bass);
         }
 
