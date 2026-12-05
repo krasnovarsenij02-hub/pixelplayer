@@ -56,7 +56,7 @@ namespace PixelPlayer
 
         protected override void OnPaint(PaintEventArgs e)
         {
-            Render();
+            try { Render(); } catch (Exception ex) { Program.LogError(ex); }
             // nearest-neighbour upscale straight from the pixel buffer (GDI, much cheaper than GDI+)
             var bi = new BITMAPINFOHEADER { biSize = 40, biWidth = cv.W, biHeight = -cv.H, biPlanes = 1, biBitCount = 32 };
             IntPtr hdc = e.Graphics.GetHdc();
@@ -401,7 +401,14 @@ namespace PixelPlayer
                         bgBuf[yy * w + xx] = (Bayer4[(yy & 3) * 4 + (xx & 3)] / 16.0 < fr) ? cb : ca;
                 }
             }
-            for (int yy = 0; yy < h; yy++) Array.Copy(bgBuf, yy * w, cv.P, (y + yy) * cv.W + x, w);
+            // copy only the part that lies inside the canvas (the window can be tiny for a moment, e.g. leaving mini mode)
+            int cx0 = Math.Max(0, x), cx1 = Math.Min(cv.W, x + w);
+            for (int yy = 0; yy < h; yy++)
+            {
+                int ty = y + yy;
+                if (ty < 0 || ty >= cv.H || cx1 <= cx0) continue;
+                Array.Copy(bgBuf, yy * w + (cx0 - x), cv.P, ty * cv.W + cx0, cx1 - cx0);
+            }
             cv.Frame(x, y, w, h, LINE);
             cv.Clip(x + 1, y + 1, w - 2, h - 2);
             int k = Math.Max(1, cfg.ArtPx);

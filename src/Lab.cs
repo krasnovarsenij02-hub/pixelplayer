@@ -166,10 +166,11 @@ namespace PixelPlayer
             }
             else
             {
-                mini = false;
+                // restore the big window first, then switch the layout (the full UI never draws into the tiny window)
                 TopMost = false;
                 MinimumSize = new Size(820, 520);
                 Bounds = normalBounds;
+                mini = false;
                 if (normalState == FormWindowState.Maximized) WindowState = FormWindowState.Maximized;
             }
         }
